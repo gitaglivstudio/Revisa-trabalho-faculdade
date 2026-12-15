@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Revisa - Adicionar matéria</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="estilo.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topo">
+      <h1 class="t-titulo">Revisa</h1>
+      <p class="t-corpo" id="subtitulo">Olá</p>
+    </header>
+
+    <main>
+      <h2 class="t-subtitulo">Qual matéria vamos estudar hoje!</h2>
+      <label class="campo t-rotulo">
+        Matéria
+        <input id="campo-materia" placeholder="Ex.: Biologia" />
+      </label>
+      <label class="campo t-rotulo">
+        Descrição
+        <textarea id="campo-descricao" placeholder="Descreva a matéria"></textarea>
+      </label>
+      <p class="erro t-rotulo" id="erro"></p>
+      <button class="btn t-botao" id="botao-adicionar">Adicionar matéria</button>
+      <button class="btn sec t-botao" id="botao-visualizar">Visualizar Matérias</button>
+    </main>
+  </div>
+
+  <script>
+    // Se o aluno ainda não digitou o nome, volta para a primeira página
+    fetch("/api/aluno")
+      .then((r) => r.json())
+      .then((aluno) => {
+        if (!aluno) {
+          window.location.href = "index.html";
+          return;
+        }
+        document.getElementById("subtitulo").textContent = "Olá " + aluno.nome;
+      });
+
+    document.getElementById("botao-adicionar").addEventListener("click", async () => {
+      const nome = document.getElementById("campo-materia").value;
+      const descricao = document.getElementById("campo-descricao").value;
+      const resposta = await fetch("/api/materias", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nome, descricao })
+      });
+      const dados = await resposta.json();
+      const erro = document.getElementById("erro");
+      if (!resposta.ok) {
+        erro.textContent = dados.erro;
+        return;
+      }
+      erro.textContent = "";
+      document.getElementById("campo-materia").value = "";
+      document.getElementById("campo-descricao").value = "";
+      window.location.href = "lista.html";
+    });
+
+    document.getElementById("botao-visualizar").addEventListener("click", () => {
+      window.location.href = "lista.html";
+    });
+  </script>
+</body>
+</html>

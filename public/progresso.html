@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Revisa - Progresso</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="estilo.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topo">
+      <h1 class="t-titulo">Revisa</h1>
+      <p class="t-corpo" id="subtitulo">Olá</p>
+    </header>
+
+    <main>
+      <div class="prog">
+        <span class="t-rotulo">Matérias concluídas</span>
+        <strong class="t-destaque" id="progresso">0 de 0</strong>
+      </div>
+
+      <h2 class="t-subtitulo">Matérias pendentes</h2>
+      <div id="pendentes"></div>
+
+      <h2 class="t-subtitulo">Matérias concluídas</h2>
+      <div id="concluidas"></div>
+
+      <button class="btn sec t-botao" id="botao-lista">Voltar para as matérias</button>
+    </main>
+  </div>
+
+  <script>
+    // Se o aluno ainda não digitou o nome, volta para a primeira página
+    fetch("/api/aluno")
+      .then((r) => r.json())
+      .then((aluno) => {
+        if (!aluno) {
+          window.location.href = "index.html";
+          return;
+        }
+        document.getElementById("subtitulo").textContent = "Olá " + aluno.nome;
+        carregar();
+      });
+
+    document.getElementById("botao-lista").addEventListener("click", () => {
+      window.location.href = "lista.html";
+    });
+
+    function criar(tag, classes, texto) {
+      const el = document.createElement(tag);
+      if (classes) el.className = classes;
+      if (texto !== undefined) el.textContent = texto;
+      return el;
+    }
+
+    async function carregar() {
+      const resposta = await fetch("/api/materias");
+      const materias = await resposta.json();
+      const pendentes = materias.filter((m) => m.status === "PENDENTE");
+      const concluidas = materias.filter((m) => m.status === "CONCLUIDA");
+
+      document.getElementById("progresso").textContent =
+        concluidas.length + " de " + materias.length;
+
+      preencher("pendentes", pendentes, "Nenhuma matéria pendente.");
+      preencher("concluidas", concluidas, "Nenhuma matéria concluída ainda.");
+    }
+
+    function preencher(idDiv, materias, textoVazio) {
+      const div = document.getElementById(idDiv);
+      div.innerHTML = "";
+      div.style.display = "flex";
+      div.style.flexDirection = "column";
+      div.style.gap = "var(--espaco-md)";
+      if (materias.length === 0) {
+        div.appendChild(criar("p", "vazio t-corpo", textoVazio));
+        return;
+      }
+      for (const m of materias) {
+        div.appendChild(montarCard(m));
+      }
+    }
+
+    function montarCard(m) {
+      const concluida = m.status === "CONCLUIDA";
+      const card = criar("div", "card");
+
+      const linha = criar("div", "linha");
+      linha.appendChild(criar("span", "t-subtitulo", m.nome));
+      linha.appendChild(
+        criar("span", "tag t-legenda" + (concluida ? " ok" : ""), concluida ? "Concluída" : "Pendente")
+      );
+      card.appendChild(linha);
+
+      if (m.descricao) {
+        card.appendChild(criar("p", "t-corpo", m.descricao));
+      }
+
+      const acoes = criar("div", "acoes");
+      const botao = criar(
+        "button",
+        concluida ? "btn sm sec" : "btn sm",
+        concluida ? "Voltar para pendente" : "Marcar como concluída"
+      );
+      botao.addEventListener("click", async () => {
+        await fetch("/api/materias/" + m.id + "/status", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: concluida ? "PENDENTE" : "CONCLUIDA" })
+        });
+        carregar();
+      });
+      acoes.appendChild(botao);
+      card.appendChild(acoes);
+
+      return card;
+    }
+  </script>
+</body>
+</html>

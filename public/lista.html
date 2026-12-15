@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Revisa - Matérias</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="estilo.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topo">
+      <h1 class="t-titulo">Revisa</h1>
+      <p class="t-corpo" id="subtitulo">Olá</p>
+    </header>
+
+    <main>
+      <h2 class="t-subtitulo">Suas matérias</h2>
+      <div id="lista"></div>
+      <button class="btn t-botao" id="botao-nova">Adicionar matéria</button>
+      <button class="btn sec t-botao" id="botao-progresso">Ver progresso</button>
+    </main>
+  </div>
+
+  <script>
+    const lista = document.getElementById("lista");
+
+    // Se o aluno ainda não digitou o nome, volta para a primeira página
+    fetch("/api/aluno")
+      .then((r) => r.json())
+      .then((aluno) => {
+        if (!aluno) {
+          window.location.href = "index.html";
+          return;
+        }
+        document.getElementById("subtitulo").textContent = "Olá " + aluno.nome;
+        carregar();
+      });
+
+    document.getElementById("botao-nova").addEventListener("click", () => {
+      window.location.href = "materias.html";
+    });
+
+    document.getElementById("botao-progresso").addEventListener("click", () => {
+      window.location.href = "progresso.html";
+    });
+
+    function criar(tag, classes, texto) {
+      const el = document.createElement(tag);
+      if (classes) el.className = classes;
+      if (texto !== undefined) el.textContent = texto;
+      return el;
+    }
+
+    async function carregar() {
+      const resposta = await fetch("/api/materias");
+      const materias = await resposta.json();
+      lista.innerHTML = "";
+      if (materias.length === 0) {
+        lista.appendChild(criar("p", "vazio t-corpo", "Nenhuma matéria adicionada ainda."));
+        return;
+      }
+      for (const m of materias) {
+        lista.appendChild(montarCard(m));
+      }
+    }
+
+    // Card normal: nome, etiqueta de status, descrição e os botões Alterar e Excluir
+    function montarCard(m) {
+      const concluida = m.status === "CONCLUIDA";
+      const card = criar("div", "card");
+
+      const linha = criar("div", "linha");
+      linha.appendChild(criar("span", "t-subtitulo", m.nome));
+      linha.appendChild(
+        criar("span", "tag t-legenda" + (concluida ? " ok" : ""), concluida ? "Concluída" : "Pendente")
+      );
+      card.appendChild(linha);
+
+      if (m.descricao) {
+        card.appendChild(criar("p", "t-corpo", m.descricao));
+      }
+
+      const acoes = criar("div", "acoes");
+      const alterar = criar("button", "btn sm sec", "Alterar");
+      alterar.addEventListener("click", () => card.replaceWith(montarEdicao(m)));
+      const excluir = criar("button", "btn sm del", "Excluir");
+      excluir.addEventListener("click", () => excluirMateria(m));
+      acoes.appendChild(alterar);
+      acoes.appendChild(excluir);
+      card.appendChild(acoes);
+
+      return card;
+    }
+
+    // Card em modo edição: campos preenchidos e os botões Salvar e Cancelar
+    function montarEdicao(m) {
+      const card = criar("div", "card");
+
+      const labelNome = criar("label", "campo t-rotulo", "Matéria");
+      const inputNome = criar("input");
+      inputNome.value = m.nome;
+      labelNome.appendChild(inputNome);
+
+      const labelDesc = criar("label", "campo t-rotulo", "Descrição");
+      const inputDesc = criar("textarea");
+      inputDesc.value = m.descricao;
+      labelDesc.appendChild(inputDesc);
+
+      const erro = criar("p", "erro t-rotulo");
+
+      const acoes = criar("div", "acoes");
+      const salvar = criar("button", "btn sm", "Salvar");
+      salvar.addEventListener("click", async () => {
+        const resposta = await fetch("/api/materias/" + m.id, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nome: inputNome.value, descricao: inputDesc.value })
+        });
+        if (!resposta.ok) {
+          const dados = await resposta.json();
+          erro.textContent = dados.erro;
+          return;
+        }
+        carregar();
+      });
+      const cancelar = criar("button", "btn sm sec", "Cancelar");
+      cancelar.addEventListener("click", () => card.replaceWith(montarCard(m)));
+      acoes.appendChild(salvar);
+      acoes.appendChild(cancelar);
+
+      card.appendChild(labelNome);
+      card.appendChild(labelDesc);
+      card.appendChild(erro);
+      card.appendChild(acoes);
+      return card;
+    }
+
+    async function excluirMateria(m) {
+      if (!confirm('Excluir a matéria "' + m.nome + '"?')) return;
+      await fetch("/api/materias/" + m.id, { method: "DELETE" });
+      carregar();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+/* ===== Tokens do Revisa Design System ===== */
+:root {
+  --primaria: #5b4bdb;
+  --primaria-escura: #3f32a8;
+  --primaria-suave: #eceafd;
+  --fundo: #f7f7fc;
+  --superficie: #ffffff;
+  --borda: #dedceb;
+  --texto: #1c1b2e;
+  --texto-secundario: #5e5c73;
+  --texto-inverso: #ffffff;
+  --sucesso: #1b7049;
+  --sucesso-suave: #e3f4ec;
+  --alerta: #8a5300;
+  --alerta-suave: #fff0d4;
+  --perigo: #be2238;
+  --perigo-suave: #fce8eb;
+
+  --espaco-xs: 4px;
+  --espaco-sm: 8px;
+  --espaco-md: 16px;
+  --espaco-lg: 24px;
+  --espaco-xl: 32px;
+
+  --raio-sm: 8px;
+  --raio-md: 12px;
+  --raio-total: 999px;
+
+  --font-sans: "Inter", system-ui, sans-serif;
+}
+
+/* ===== Estilos de texto ===== */
+.t-destaque  { font-size: 40px; line-height: 48px; font-weight: 700; }
+.t-titulo    { font-size: 28px; line-height: 34px; font-weight: 700; }
+.t-subtitulo { font-size: 18px; line-height: 24px; font-weight: 600; }
+.t-corpo     { font-size: 16px; line-height: 24px; font-weight: 400; }
+.t-botao     { font-size: 15px; line-height: 20px; font-weight: 600; }
+.t-rotulo    { font-size: 14px; line-height: 20px; font-weight: 500; }
+.t-legenda   { font-size: 12px; line-height: 16px; font-weight: 500; }
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--texto);
+  background: var(--fundo);
+}
+.app { max-width: 360px; margin: 0 auto; min-height: 100vh; }
+
+/* ===== Componente: Cabeçalho ===== */
+.topo {
+  background: var(--primaria-escura);
+  color: var(--texto-inverso);
+  padding: var(--espaco-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-xs);
+}
+.topo h1, .topo p { margin: 0; }
+
+/* ===== Conteúdo da tela ===== */
+main {
+  padding: var(--espaco-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-md);
+}
+h2 { margin: 0; }
+
+/* ===== Componente: Campo ===== */
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-sm);
+}
+.campo input, .campo textarea {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  padding: var(--espaco-md);
+  border: 1.5px solid var(--borda);
+  border-radius: var(--raio-md);
+  background: var(--superficie);
+  color: var(--texto);
+}
+.campo textarea { height: 120px; resize: none; }
+.campo input::placeholder, .campo textarea::placeholder { color: var(--texto-secundario); }
+
+/* ===== Componente: Botão ===== */
+.btn {
+  font-family: var(--font-sans);
+  height: 48px;
+  width: 100%;
+  border: 0;
+  border-radius: var(--raio-md);
+  padding: 0 var(--espaco-lg);
+  background: var(--primaria);
+  color: var(--texto-inverso);
+  cursor: pointer;
+}
+.btn.sec { background: var(--primaria-suave); color: var(--primaria-escura); }
+.btn.del { background: var(--perigo-suave); color: var(--perigo); }
+.btn.sm {
+  height: 36px;
+  width: auto;
+  border-radius: var(--raio-sm);
+  padding: 0 var(--espaco-md);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* ===== Mensagem de erro ===== */
+.erro { margin: 0; min-height: 20px; color: var(--perigo); }
+
+/* ===== Componente: Etiqueta ===== */
+.tag {
+  padding: var(--espaco-xs) var(--espaco-sm);
+  border-radius: var(--raio-total);
+  background: var(--alerta-suave);
+  color: var(--alerta);
+  white-space: nowrap;
+}
+.tag.ok { background: var(--sucesso-suave); color: var(--sucesso); }
+
+/* ===== Componente: Card de matéria ===== */
+#lista { display: flex; flex-direction: column; gap: var(--espaco-md); }
+.card {
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-md);
+  padding: var(--espaco-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-md);
+}
+.card .linha {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--espaco-sm);
+}
+.card p { margin: 0; color: var(--texto-secundario); }
+.card .acoes { display: flex; gap: var(--espaco-sm); }
+.vazio { margin: 0; color: var(--texto-secundario); }
+
+/* ===== Componente: Card de progresso ===== */
+.prog {
+  background: var(--primaria);
+  color: var(--texto-inverso);
+  border-radius: var(--raio-md);
+  padding: var(--espaco-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-sm);
+}
+.prog span, .prog strong { margin: 0; }

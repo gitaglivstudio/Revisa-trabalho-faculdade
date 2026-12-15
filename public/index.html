@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Revisa</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="estilo.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topo">
+      <h1 class="t-titulo">Revisa</h1>
+      <p class="t-corpo">Seja bem-vindo(a)!</p>
+    </header>
+
+    <main>
+      <label class="campo t-rotulo">
+        Qual é o seu nome?
+        <input id="campo-aluno" placeholder="Ex.: Maria" />
+      </label>
+      <p class="erro t-rotulo" id="erro"></p>
+      <button class="btn t-botao" id="botao-entrar">Entrar</button>
+    </main>
+  </div>
+
+  <script>
+    async function entrar() {
+      const nome = document.getElementById("campo-aluno").value;
+      const resposta = await fetch("/api/aluno", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nome })
+      });
+      const dados = await resposta.json();
+      if (!resposta.ok) {
+        document.getElementById("erro").textContent = dados.erro;
+        return;
+      }
+      window.location.href = "materias.html";
+    }
+
+    document.getElementById("botao-entrar").addEventListener("click", entrar);
+    document.getElementById("campo-aluno").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") entrar();
+    });
+  </script>
+</body>
+</html>
